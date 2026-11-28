@@ -1,7 +1,15 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Check } from 'lucide-react'
+import { HeroJourney } from '@/components/marketing/HeroJourney'
 import { Logo } from '@/components/ui/Logo'
+
+const JOURNEY = [
+  { key: 'upload', label: 'Step 1 · Upload', title: 'bracket-v3.stl', detail: 'Analyzed in your browser in under a second.' },
+  { key: 'quote', label: 'Step 2 · Price', title: 'Nylon PA12 · $18.40', detail: 'Compared across seven materials, with the full breakdown.' },
+  { key: 'print', label: 'Step 3 · Print', title: 'Approved and printing', detail: 'An engineer checked every wall and hole first.' },
+  { key: 'ship', label: 'Step 4 · Deliver', title: 'Out for delivery', detail: 'Tracked from printer to your door.' },
+]
 
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle: ReactNode; children: ReactNode }) {
   return (
@@ -19,8 +27,13 @@ export function AuthShell({ title, subtitle, children }: { title: string; subtit
       <div className="relative hidden overflow-hidden bg-ink p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute -top-32 -right-32 size-96 rounded-full bg-brand/35 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -bottom-32 -left-20 size-96 rounded-full bg-indigo/35 blur-3xl" aria-hidden />
-        <img src="/img/hero.png" alt="" className="relative mx-auto mt-8 w-[85%] max-w-lg animate-float" />
-        <div className="relative">
+        <div className="relative mx-auto mt-4 w-[80%] max-w-md">
+          <img src="/img/hero.png" alt="" className="w-full animate-float" />
+          <div className="absolute right-[-12%] -bottom-12 text-ink">
+            <HeroJourney steps={JOURNEY} />
+          </div>
+        </div>
+        <div className="relative mt-16">
           <p className="text-3xl leading-tight font-bold">From STL to shipped part, all in one dashboard.</p>
           <ul className="mt-6 space-y-2.5 text-white/70">
             {['Instant quotes across 7 materials', 'Engineer review before anything prints', 'Live order tracking with a full timeline'].map((t) => (

@@ -7,9 +7,10 @@ export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return <div className={cn('rounded-2xl border border-ink/8 bg-white', className)} {...rest} />
 }
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
+export function Eyebrow({ children, className, index }: { children: ReactNode; className?: string; index?: string }) {
   return (
     <p className={cn('inline-flex items-center rounded-full bg-mint/10 px-4 py-1.5 text-xs font-bold tracking-[0.14em] text-mint uppercase', className)}>
+      {index && <span className="mr-2 border-r border-mint/25 pr-2 tabular-nums opacity-70">{index}</span>}
       {children}
     </p>
   )

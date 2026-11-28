@@ -20,7 +20,7 @@ export function HeroJourney({ steps, interval = 2600 }: { steps: JourneyStep[]; 
   const [paused, setPaused] = useState(false)
 
   useEffect(() => {
-    if (paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (paused || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => setActive((i) => (i + 1) % steps.length), interval)
     return () => window.clearInterval(id)
   }, [paused, steps.length, interval])

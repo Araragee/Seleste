@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { Eyebrow } from '@/components/ui/misc'
 import { useReveal } from '@/hooks/useReveal'
@@ -31,15 +32,18 @@ export function Faq() {
   const [open, setOpen] = useState(0)
   const ref = useReveal<HTMLElement>()
   return (
-    <section ref={ref} id="faq" className="scroll-mt-20 bg-mist py-24 md:py-32">
+    <section ref={ref} id="faq" className="scroll-mt-24 bg-mist py-24 md:py-32">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
         <div className="text-center">
           <div data-reveal>
-            <Eyebrow>FAQ</Eyebrow>
+            <Eyebrow index="06">FAQ</Eyebrow>
           </div>
-          <h2 data-reveal className="mt-5 text-4xl font-black tracking-tight sm:text-5xl">
-            Frequently asked questions
+          <h2 data-reveal className="mt-5 text-4xl font-black tracking-[-0.03em] sm:text-5xl lg:text-6xl">
+            Questions, answered
           </h2>
+          <p data-reveal className="mt-5 text-lg text-ink/55">
+            Still curious? <Link to="/contact" className="font-semibold text-ink underline decoration-ink/20 underline-offset-4 hover:decoration-brand">Talk to an engineer</Link>.
+          </p>
         </div>
         <div className="mt-14 space-y-4">
           {FAQS.map((item, i) => {

@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { CheckCircle2, Clock, MessageSquare, Wrench } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { Field, Input, Textarea } from '@/components/ui/Field'
-import { Card, Eyebrow } from '@/components/ui/misc'
+import { PageIntro } from '@/components/marketing/PageIntro'
+import { Card } from '@/components/ui/misc'
 import { useBackend } from '@/lib/backend/context'
 import { contactSchema, validate, type FieldErrors } from '@/lib/validation'
 import type { ContactMessage } from '@/lib/backend/types'
@@ -41,12 +42,15 @@ export default function ContactPage() {
   )
 
   return (
-    <div className="mx-auto grid max-w-7xl gap-14 px-4 py-16 sm:px-6 md:py-24 lg:grid-cols-[1fr_1.1fr] lg:px-8">
+    <>
+    <PageIntro
+      eyebrow="Contact"
+      lines={[{ text: 'Talk to an' }, { text: 'engineer.', accent: true }]}
+      lead="Questions about materials, tolerances or production runs? Send us a message and a real person will reply."
+    />
+    <div className="mx-auto grid max-w-7xl gap-14 px-4 pb-24 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:px-8">
       <div>
-        <Eyebrow>Contact</Eyebrow>
-        <h1 className="mt-5 text-4xl font-black tracking-tight sm:text-6xl">Talk to an engineer</h1>
-        <p className="mt-5 max-w-md text-lg text-ink/55">Questions about materials, tolerances or production runs? Send us a message and a real person will reply.</p>
-        <ul className="mt-10 space-y-6">
+        <ul className="space-y-6 lg:pt-4">
           {[
             { icon: Clock, title: 'Fast replies', text: 'We answer within one business day.' },
             { icon: Wrench, title: 'Design-for-print help', text: 'Share your constraints and we will suggest the best process.' },
@@ -94,5 +98,6 @@ export default function ContactPage() {
         )}
       </Card>
     </div>
+    </>
   )
 }

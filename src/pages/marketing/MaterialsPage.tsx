@@ -1,5 +1,6 @@
 import { ButtonLink } from '@/components/ui/Button'
-import { Eyebrow } from '@/components/ui/misc'
+import { PageIntro } from '@/components/marketing/PageIntro'
+import { CtaBanner } from '@/components/marketing/sections'
 import { useReveal } from '@/hooks/useReveal'
 import { SAMPLES } from '@/lib/backend/seed'
 import { FINISHES, MATERIALS, QUALITIES } from '@/lib/catalog'
@@ -21,25 +22,19 @@ export default function MaterialsPage() {
   const ref = useReveal<HTMLDivElement>({ stagger: 0.06 })
   const cube = SAMPLES[0].metrics
   return (
-    <div ref={ref} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
-      <div className="max-w-2xl">
-        <div data-reveal>
-          <Eyebrow>Materials</Eyebrow>
-        </div>
-        <h1 data-reveal className="mt-5 text-4xl font-black tracking-tight sm:text-6xl">
-          Choose the right material
-        </h1>
-        <p data-reveal className="mt-5 text-lg text-ink/55">
-          Seven materials across five processes. Prices below are for a 20 mm cube at standard quality — upload your own model for an exact quote.
-        </p>
-      </div>
-
-      <div className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    <>
+    <PageIntro
+      eyebrow="Materials"
+      lines={[{ text: 'Choose the' }, { text: 'right material.', accent: true }]}
+      lead="Seven materials across five processes, from everyday PLA to cast sterling silver. Prices are for a 20 mm cube at standard quality. Upload your own model for an exact quote."
+    />
+    <div ref={ref} className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
         {MATERIALS.map((m) => (
-          <article key={m.id} data-reveal className="flex flex-col overflow-hidden rounded-3xl border border-ink/8 bg-white">
-            <div className="aspect-[16/10] bg-mist">
+          <article key={m.id} data-reveal className="group flex flex-col overflow-hidden rounded-3xl border border-ink/8 bg-white transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_24px_48px_-24px_rgb(0_0_0/0.25)]">
+            <div className="aspect-[16/10] overflow-hidden bg-mist">
               {m.image ? (
-                <img src={m.image} alt={`${m.name} printed part`} loading="lazy" className="size-full object-cover" />
+                <img src={m.image} alt={`${m.name} printed part`} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
               ) : (
                 <div className="flex size-full items-center justify-center gap-3">
                   {m.colors.map((c) => (
@@ -81,5 +76,7 @@ export default function MaterialsPage() {
         ))}
       </div>
     </div>
+    <CtaBanner />
+    </>
   )
 }

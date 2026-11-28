@@ -5,25 +5,25 @@ import { useReveal } from '@/hooks/useReveal'
 import { PLANS, QUANTITY_BREAKS, type PlanId } from '@/lib/catalog'
 import { cn } from '@/lib/cn'
 
-export function PricingSection({ heading = 'h2' }: { heading?: 'h1' | 'h2' }) {
+export function PricingSection({ heading = 'h2', intro = true }: { heading?: 'h1' | 'h2'; intro?: boolean }) {
   const ref = useReveal<HTMLElement>({ stagger: 0.12 })
   const Heading = heading
   const plans: PlanId[] = ['starter', 'pro', 'business']
   return (
-    <section ref={ref} id="pricing" className="scroll-mt-20 py-24 md:py-32">
+    <section ref={ref} id="pricing" className={cn('scroll-mt-24', intro ? 'py-24 md:py-32' : 'pb-24 md:pb-32')}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mx-auto max-w-2xl text-center">
+        {intro && <div className="mx-auto max-w-2xl text-center">
           <div data-reveal>
-            <Eyebrow>Plans</Eyebrow>
+            <Eyebrow index="05">Plans</Eyebrow>
           </div>
-          <Heading data-reveal className="mt-5 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
+          <Heading data-reveal className="mt-5 text-4xl font-black tracking-[-0.03em] text-balance sm:text-5xl lg:text-6xl">
             Pay per part. Save with a plan.
           </Heading>
           <p data-reveal className="mt-5 text-lg text-ink/55">
             Quoting is always free. Plans add discounts, a faster queue and free shipping for teams that print every week.
           </p>
-        </div>
-        <div className="mt-16 grid gap-6 lg:grid-cols-3">
+        </div>}
+        <div className={cn('grid gap-6 lg:grid-cols-3', intro && 'mt-16')}>
           {plans.map((id) => {
             const plan = PLANS[id]
             const featured = id === 'pro'

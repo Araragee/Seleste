@@ -1,13 +1,15 @@
 import { useRef } from 'react'
 import { Link } from 'react-router-dom'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { ArrowRight, BadgeCheck, Check, Gauge, PackageCheck, PlayCircle, ScanSearch, Sparkles, Star } from 'lucide-react'
+import { ArrowLeft, ArrowRight, BadgeCheck, Check, Gauge, PackageCheck, PlayCircle, ScanSearch, Sparkles, Star } from 'lucide-react'
 import { ButtonLink } from '@/components/ui/Button'
 import { Eyebrow } from '@/components/ui/misc'
 import { useReveal } from '@/hooks/useReveal'
 import { cn } from '@/lib/cn'
 import { HeroJourney } from './HeroJourney'
+import { Backdrop } from './PageIntro'
 import { SAMPLES } from '@/lib/backend/seed'
 import { MATERIALS } from '@/lib/catalog'
 import { formatMoney } from '@/lib/format'
@@ -72,11 +74,7 @@ export function Hero({ onDemo }: { onDemo?: () => void }) {
 
   return (
     <section ref={ref} className="relative -mt-[88px] overflow-hidden pt-[88px] short:-mt-[68px] short:pt-[68px]">
-      <div data-hero="glow" className="pointer-events-none absolute inset-0" aria-hidden>
-        <div className="absolute -top-32 right-[-10%] size-[640px] rounded-full bg-peach/45 blur-[120px]" />
-        <div className="absolute top-1/3 -left-40 size-[480px] rounded-full bg-lilac blur-[110px]" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgb(20_27_34/0.07)_1px,transparent_0)] [background-size:28px_28px] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)]" />
-      </div>
+      <Backdrop data-hero="glow" />
 
       <div className="relative mx-auto grid max-w-7xl items-center gap-x-10 gap-y-14 px-4 pt-12 pb-20 sm:px-6 md:pt-16 lg:min-h-[calc(100svh-88px)] lg:grid-cols-[1.1fr_1fr] lg:px-8 lg:pt-8 lg:pb-24 short:min-h-0 short:py-10">
         <div>
@@ -142,60 +140,105 @@ export function Hero({ onDemo }: { onDemo?: () => void }) {
 }
 
 const STEPS = [
-  { img: '/img/step-upload.png', title: 'Upload your 3D file', text: 'Drop an STL. We measure volume, surface area and size right in your browser — nothing is uploaded until you order.' },
+  { img: '/img/step-upload.png', title: 'Upload your 3D file', text: 'Drop an STL. We measure volume, surface area and size right in your browser. Nothing is uploaded until you order.' },
   { img: '/img/step-production.png', title: 'Configure & order', text: 'Compare materials side by side with live prices. Pick color, quality, infill and finish, then check out in a minute.' },
   { img: '/img/step-delivery.png', title: 'Track to your door', text: 'An engineer reviews every file. Follow your part through printing, quality check and shipping from your dashboard.' },
 ]
 
-export function HowItWorks() {
-  const ref = useReveal<HTMLElement>()
+/** Shared intro block for landing sections: numbered eyebrow, heading, optional lead. */
+function SectionHead({ index, eyebrow, title, lead, align = 'center', className }: { index?: string; eyebrow: string; title: string; lead?: string; align?: 'center' | 'left'; className?: string }) {
   return (
-    <section ref={ref} id="how-it-works" className="scroll-mt-20 bg-mist py-24 md:py-32">
-      <div className="mx-auto max-w-7xl px-4 text-center sm:px-6 lg:px-8">
-        <div data-reveal>
-          <Eyebrow>How it works</Eyebrow>
+    <div className={cn(align === 'center' ? 'mx-auto max-w-2xl text-center' : 'max-w-xl', className)}>
+      <div data-reveal>
+        <Eyebrow index={index}>{eyebrow}</Eyebrow>
+      </div>
+      <h2 data-reveal className="mt-5 text-4xl font-black tracking-[-0.03em] text-balance sm:text-5xl lg:text-6xl">
+        {title}
+      </h2>
+      {lead && (
+        <p data-reveal className="mt-5 text-lg leading-relaxed text-ink/55">
+          {lead}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export function HowItWorks() {
+  const ref = useReveal<HTMLElement>({ stagger: 0.12 })
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // The connecting line draws itself as the reader scrolls through the steps.
+        gsap.fromTo('[data-line]', { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '[data-steps]', start: 'top 65%', end: 'bottom 75%', scrub: 0.6 } })
+      })
+      gsap.utils.toArray<HTMLElement>('[data-step-badge]').forEach((el) => {
+        ScrollTrigger.create({ trigger: el, start: 'top 82%', toggleClass: { targets: el, className: 'is-on' } })
+      })
+      return () => mm.revert()
+    },
+    { scope: ref },
+  )
+  return (
+    <section ref={ref} id="how-it-works" className="scroll-mt-24 bg-mist py-24 md:py-32">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionHead index="01" eyebrow="How it works" title="From file to finished part" lead="Three steps, one place. No emailing files around, no waiting on a sales rep for a number." />
+        <div data-steps className="relative mt-16">
+          <div className="absolute right-[16.66%] bottom-0 left-[16.66%] hidden h-0.5 translate-y-px bg-ink/10 md:block" aria-hidden>
+            <div data-line className="h-full origin-left bg-sunset" />
+          </div>
+          <ol className="grid gap-14 md:grid-cols-3 md:gap-8">
+            {STEPS.map((step, i) => (
+              <li key={step.title} data-reveal className="group relative rounded-3xl bg-white px-8 pt-10 pb-14 text-center transition duration-300 hover:-translate-y-2 hover:shadow-[0_24px_48px_-20px_rgb(0_0_0/0.18)]">
+                <img src={step.img} alt="" width={280} height={280} className="mx-auto mb-6 size-48 object-contain transition-transform duration-500 group-hover:scale-105 group-hover:-rotate-2" />
+                <h3 className="text-2xl font-bold">{step.title}</h3>
+                <p className="mt-3 leading-relaxed text-ink/55">{step.text}</p>
+                <span
+                  data-step-badge
+                  className="absolute -bottom-7 left-1/2 z-10 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-white text-xl font-bold text-ink/35 shadow-[0_8px_30px_rgb(0_0_0/0.12)] ring-4 ring-mist transition-all duration-500 [&.is-on]:scale-110 [&.is-on]:bg-sunset [&.is-on]:text-white"
+                >
+                  {i + 1}
+                </span>
+              </li>
+            ))}
+          </ol>
         </div>
-        <h2 data-reveal className="mt-5 text-4xl font-black tracking-tight sm:text-5xl lg:text-6xl">
-          From file to finished part
-        </h2>
-        <ol className="mt-16 grid gap-12 md:grid-cols-3 md:gap-8">
-          {STEPS.map((step, i) => (
-            <li key={step.title} data-reveal className="group relative rounded-3xl bg-white px-8 pt-10 pb-14 transition duration-300 hover:-translate-y-2 hover:shadow-[0_24px_48px_-20px_rgb(0_0_0/0.18)]">
-              <img src={step.img} alt="" width={280} height={280} className="mx-auto mb-6 size-48 object-contain transition-transform duration-300 group-hover:scale-105" />
-              <h3 className="text-2xl font-bold">{step.title}</h3>
-              <p className="mt-3 leading-relaxed text-ink/55">{step.text}</p>
-              <span className="absolute -bottom-7 left-1/2 flex size-14 -translate-x-1/2 items-center justify-center rounded-full bg-white text-xl font-bold text-ink/40 shadow-[0_8px_30px_rgb(0_0_0/0.12)] transition group-hover:scale-110 group-hover:bg-sunset group-hover:text-white">
-                {i + 1}
-              </span>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   )
 }
 
 export function MaterialsShowcase() {
-  const ref = useReveal<HTMLElement>()
+  const ref = useReveal<HTMLElement>({ stagger: 0.06 })
   const scroller = useRef<HTMLDivElement>(null)
   const cube = SAMPLES[0].metrics
+  const scroll = (dir: 1 | -1) => scroller.current?.scrollBy({ left: dir * 300, behavior: 'smooth' })
   return (
     <section ref={ref} className="py-24 md:py-32">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div data-reveal>
-              <Eyebrow>Materials</Eyebrow>
-            </div>
-            <h2 data-reveal className="mt-5 text-4xl font-black tracking-tight sm:text-5xl">
-              Plastics, resins & metals
-            </h2>
+        <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <SectionHead align="left" index="02" eyebrow="Materials" title="Plastics, resins & metals" lead="Same file, seven very different parts. Prices are for a 20 mm cube at standard quality." />
+          <div data-reveal className="flex items-center gap-3">
+            <Link to="/materials" className="mr-2 inline-flex items-center gap-1.5 font-semibold hover:text-brand">
+              Compare all <ArrowRight className="size-4" />
+            </Link>
+            {[-1, 1].map((d) => (
+              <button
+                key={d}
+                onClick={() => scroll(d as 1 | -1)}
+                aria-label={d < 0 ? 'Previous materials' : 'Next materials'}
+                className="flex size-11 items-center justify-center rounded-full border border-ink/12 bg-white transition hover:border-ink hover:bg-ink hover:text-white"
+              >
+                {d < 0 ? <ArrowLeft className="size-4" /> : <ArrowRight className="size-4" />}
+              </button>
+            ))}
           </div>
-          <Link data-reveal to="/materials" className="inline-flex items-center gap-1.5 font-semibold hover:text-brand">
-            Compare all materials <ArrowRight className="size-4" />
-          </Link>
         </div>
-        <div ref={scroller} className="scrollbar-none -mx-4 mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-6">
+        <div
+          ref={scroller}
+          className="scrollbar-none -mx-4 mt-12 flex snap-x snap-mandatory scroll-px-4 gap-5 overflow-x-auto px-4 pb-6 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:-mx-8 lg:scroll-px-8 lg:px-8"
+        >
           {MATERIALS.map((m) => (
             <Link
               key={m.id}
@@ -205,7 +248,7 @@ export function MaterialsShowcase() {
             >
               <div className="aspect-square overflow-hidden bg-mist">
                 {m.image ? (
-                  <img src={m.image} alt={`${m.name} printed part`} loading="lazy" className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                  <img src={m.image} alt={`${m.name} printed part`} loading="lazy" className="size-full object-cover transition-transform duration-700 group-hover:scale-105" />
                 ) : (
                   <div className="flex size-full items-center justify-center gap-2">
                     {m.colors.slice(0, 4).map((c) => (
@@ -220,8 +263,11 @@ export function MaterialsShowcase() {
                   <span className="rounded-full bg-mist px-2 py-0.5 text-xs font-semibold text-ink/60">{m.process}</span>
                 </div>
                 <p className="mt-1 text-sm text-ink/55">{m.tagline}</p>
-                <p className="mt-3 text-sm">
-                  20 mm cube from <span className="font-semibold">{formatMoney(calculatePrice(cube, defaultConfig(m.id)).unitCents)}</span>
+                <p className="mt-3 flex items-center justify-between text-sm">
+                  <span>
+                    From <span className="font-semibold">{formatMoney(calculatePrice(cube, defaultConfig(m.id)).unitCents)}</span>
+                  </span>
+                  <ArrowRight className="size-4 -translate-x-1 text-ink/30 opacity-0 transition group-hover:translate-x-0 group-hover:text-brand group-hover:opacity-100" />
                 </p>
               </div>
             </Link>
@@ -239,24 +285,29 @@ const REASONS = [
 ]
 
 export function WhySeleste() {
-  const ref = useReveal<HTMLElement>()
+  const ref = useReveal<HTMLElement>({ stagger: 0.1 })
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.fromTo('[data-why-art]', { yPercent: 5 }, { yPercent: -5, ease: 'none', scrollTrigger: { trigger: ref.current, start: 'top bottom', end: 'bottom top', scrub: true } })
+      })
+      return () => mm.revert()
+    },
+    { scope: ref },
+  )
   return (
-    <section ref={ref} className="overflow-hidden pb-24 md:pb-32">
+    <section ref={ref} className="overflow-hidden bg-mist py-24 md:py-32">
       <div className="mx-auto grid max-w-7xl items-center gap-14 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div data-reveal className="relative min-h-[360px] rounded-[40px] bg-[url('/img/why-bg.jpg')] bg-cover bg-center shadow-[0_30px_60px_-30px_rgb(0_0_0/0.35)] sm:min-h-[460px]">
-          <img src="/img/why.png" alt="Illustration of a 3D printer and design workstation" loading="lazy" className="absolute top-1/2 left-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl" />
+          <img data-why-art src="/img/why.png" alt="Illustration of a 3D printer and design workstation" loading="lazy" className="absolute top-1/2 left-1/2 w-[88%] -translate-x-1/2 -translate-y-1/2 drop-shadow-2xl" />
         </div>
         <div>
-          <div data-reveal>
-            <Eyebrow>Why Seleste</Eyebrow>
-          </div>
-          <h2 data-reveal className="mt-5 text-4xl font-black tracking-tight sm:text-5xl">
-            Built for people who iterate
-          </h2>
-          <ul className="mt-10 space-y-4">
+          <SectionHead align="left" index="03" eyebrow="Why Seleste" title="Built for people who iterate" lead="Prototypes change every day. Your manufacturer should keep up, not slow you down." />
+          <ul className="mt-10 space-y-3">
             {REASONS.map(({ icon: Icon, title, text }) => (
-              <li key={title} data-reveal className="flex gap-5 rounded-2xl border border-transparent p-5 transition hover:border-ink/8 hover:bg-mist">
-                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-blush text-brand">
+              <li key={title} data-reveal className="group flex gap-5 rounded-2xl border border-transparent p-5 transition hover:border-ink/8 hover:bg-white">
+                <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-blush text-brand transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
                   <Icon className="size-6" />
                 </span>
                 <div>
@@ -273,28 +324,49 @@ export function WhySeleste() {
 }
 
 const CAPABILITIES = [
-  { value: '7', label: 'Materials' },
-  { value: '5', label: 'Print processes' },
-  { value: '<1s', label: 'To price a part' },
-  { value: '600', unit: 'mm', label: 'Max part size' },
+  { value: 7, label: 'Materials' },
+  { value: 5, label: 'Print processes' },
+  { value: 1, prefix: '<', unit: 's', label: 'To price a part' },
+  { value: 600, unit: 'mm', label: 'Max part size' },
 ]
 
 export function Capabilities() {
   const ref = useReveal<HTMLElement>({ stagger: 0.1 })
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia()
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.utils.toArray<HTMLElement>('[data-count]').forEach((el) => {
+          const target = Number(el.dataset.count)
+          const counter = { n: 0 }
+          gsap.to(counter, {
+            n: target,
+            duration: 1.4,
+            ease: 'power2.out',
+            scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+            onUpdate: () => (el.textContent = String(Math.round(counter.n))),
+          })
+        })
+      })
+      return () => mm.revert()
+    },
+    { scope: ref },
+  )
   return (
-    <section ref={ref} className="bg-[linear-gradient(135deg,rgb(255_206_236/0.18),rgb(152_150_240/0.14))] py-24 md:py-28">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 data-reveal className="text-center text-4xl font-black tracking-tight sm:text-5xl">
-          One upload, every option
+    <section ref={ref} className="bg-ink py-24 text-white md:py-28">
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <h2 data-reveal className="mx-auto max-w-3xl text-center text-4xl font-black tracking-[-0.03em] text-balance sm:text-5xl">
+          One upload, <span className="text-sunset">every option</span>
         </h2>
-        <dl className="mt-14 grid grid-cols-2 gap-5 lg:grid-cols-4">
+        <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/10 lg:grid-cols-4">
           {CAPABILITIES.map((c) => (
-            <div key={c.label} data-reveal className="flex aspect-[4/3] flex-col items-center justify-center rounded-3xl border border-white bg-white/80 shadow-[0_15px_40px_-20px_rgb(0_0_0/0.15)] transition hover:-translate-y-1.5">
-              <dd className="text-5xl font-black text-sunset sm:text-7xl">
-                {c.value}
-                {c.unit && <span className="text-2xl sm:text-4xl">{c.unit}</span>}
+            <div key={c.label} data-reveal className="flex flex-col items-center justify-center bg-ink px-4 py-10 sm:py-14">
+              <dd className="text-5xl font-black tabular-nums sm:text-7xl">
+                {c.prefix}
+                <span data-count={c.value}>{c.value}</span>
+                {c.unit && <span className="text-2xl text-white/50 sm:text-4xl">{c.unit}</span>}
               </dd>
-              <dt className="mt-2 text-center font-medium text-ink/55">{c.label}</dt>
+              <dt className="mt-3 text-center font-medium text-white/50">{c.label}</dt>
             </div>
           ))}
         </dl>
@@ -315,14 +387,7 @@ export function Testimonials() {
   return (
     <section ref={ref} className="py-24 md:py-28">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="text-center">
-          <div data-reveal>
-            <Eyebrow>Loved by makers</Eyebrow>
-          </div>
-          <h2 data-reveal className="mt-5 text-4xl font-black tracking-tight sm:text-5xl">
-            Engineers ship faster with Seleste
-          </h2>
-        </div>
+        <SectionHead index="04" eyebrow="Loved by makers" title="Engineers ship faster with Seleste" lead="From robotics teams to solo jewelers, the story ends the same way: the part shows up, and it fits." />
         <ul className="mt-14 grid gap-6 md:grid-cols-3">
           {TESTIMONIALS.map((t) => (
             <li key={t.name} data-reveal className="flex flex-col rounded-3xl border border-ink/6 bg-white p-8 shadow-[0_20px_50px_-30px_rgb(0_0_0/0.25)]">
@@ -351,7 +416,7 @@ export function CtaBanner() {
   const ref = useReveal<HTMLElement>()
   return (
     <section ref={ref} className="px-4 py-24 sm:px-6 lg:px-8">
-      <div data-reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-ink px-8 py-16 text-center text-white sm:px-16">
+      <div data-reveal className="relative mx-auto max-w-6xl overflow-hidden rounded-[36px] bg-ink px-8 py-16 text-center text-white sm:px-16 sm:py-20">
         <div className="pointer-events-none absolute -top-24 -right-24 size-80 rounded-full bg-brand/40 blur-3xl" aria-hidden />
         <div className="pointer-events-none absolute -bottom-24 -left-24 size-80 rounded-full bg-indigo/40 blur-3xl" aria-hidden />
         <BadgeCheck className="relative mx-auto size-10 text-peach" />

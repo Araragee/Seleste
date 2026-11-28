@@ -1,14 +1,23 @@
+import { ArrowRight } from 'lucide-react'
+import { PageIntro } from '@/components/marketing/PageIntro'
 import { ButtonLink } from '@/components/ui/Button'
 
 export default function NotFound() {
   return (
-    <div className="mx-auto flex max-w-xl flex-col items-center px-4 py-32 text-center">
-      <p className="text-8xl font-black text-sunset">404</p>
-      <h1 className="mt-4 text-3xl font-bold">This page didn't print</h1>
-      <p className="mt-2 text-ink/55">The page you're looking for doesn't exist or has moved.</p>
-      <ButtonLink to="/" className="mt-8">
-        Back home
-      </ButtonLink>
-    </div>
+    <PageIntro
+      align="center"
+      eyebrow="Error 404"
+      lines={[{ text: "This page didn't" }, { text: 'print.', accent: true }]}
+      lead="The page you're looking for doesn't exist or has moved."
+    >
+      <div className="mt-10 flex flex-wrap justify-center gap-3 pb-16">
+        <ButtonLink to="/" size="lg">
+          Back home
+        </ButtonLink>
+        <ButtonLink to="/quote" size="lg" variant="ghost">
+          Get a quote <ArrowRight className="size-5" />
+        </ButtonLink>
+      </div>
+    </PageIntro>
   )
 }
